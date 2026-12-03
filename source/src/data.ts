@@ -19,7 +19,7 @@ export const profile = {
 
 export type Project = {
   name: string; category: string; status: string; description: string;
-  stack: string[]; features: string[]; preview: 'tasks' | 'ride' | 'compiler' | 'custom';
+  stack: string[]; features: string[]; preview: 'tasks' | 'ride' | 'custom';
   image?: string; logo?: string; repository?: string; demo?: string;
 };
 
@@ -36,12 +36,6 @@ export const projects: Project[] = [
     stack: ['Product design', 'Fare modelling'],
     features: ['Distance-based discounts', 'Ride-start OTP verification', 'Live location sharing and emergency assistance'],
   },
-  {
-    name: 'Mini C Compiler', category: 'Systems', status: 'Educational Prototype', preview: 'compiler',
-    description: 'A C prototype that parses and evaluates expressions with operator precedence.',
-    stack: ['C', 'Lexing', 'Parsing'],
-    features: ['Tokenize identifiers, numbers and operators', 'Construct an abstract syntax tree', 'Store variables in a symbol table'],
-  },
 ];
 
 export const skillGroups = [
@@ -54,7 +48,7 @@ export const skillGroups = [
 export const education = {
   degree: 'Computer Science Undergraduate',
   coursework: ['Formal Methods for Problem Solving', 'Management Information Systems', 'Data Structures and Algorithms', 'Database Management Systems', 'Computer Architecture'],
-  objective: 'Apply coursework to practical software projects, including task management and expression parsing.',
+  objective: 'Apply coursework to practical software projects, including task management and web development.',
 };
 
 export const learning = [

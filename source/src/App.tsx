@@ -170,7 +170,6 @@ function ProjectPreview({ project }: { project: Project }) {
     {project.preview === 'tasks' && <div className="task-mock"><strong>TaskFlow <small>Interface concept</small></strong><span><Check /> Create a task</span><span><Check /> Validate its ID</span><span><ChevronDown /> Connect the frontend</span></div>}
     {project.logo && <img className="project-logo" src={project.logo} alt={`${project.name} logo`} width={112} height={112} loading="lazy" />}
     {project.preview === 'ride' && !project.logo && <div className="ride-mock"><MapPin /><span /><MapPin /><small>Rider to driver</small></div>}
-    {project.preview === 'compiler' && <pre>INPUT   3 + 2 * 5{'\n'}PARSE   Add(3, Multiply(2, 5)){'\n'}<strong>RESULT  13</strong></pre>}
     {project.preview === 'custom' && <Braces aria-hidden="true" />}
   </div>;
 }
@@ -299,7 +298,7 @@ export function App() {
                 <h3>{profile.name}</h3>
                 <p><strong>BSc in Computer Science (UG)</strong></p>
                 <p>{profile.campus}, {profile.university}</p>
-                <p>I’m a computer science undergraduate working toward a career in software engineering. I learn by building projects that put my coursework into practice. With TaskFlow, I’m exploring how a C++ backend connects to a web interface. My mini-compiler taught me how to tokenize, parse, and evaluate expressions in C.</p>
+                <p>I’m a computer science undergraduate working toward a career in software engineering. I learn by building projects that put my coursework into practice. With TaskFlow, I’m exploring how a C++ backend connects to a web interface.</p>
                 <p>I’m developing my skills in data structures, algorithms, and web development, and I’m interested in cybersecurity and artificial intelligence.</p>
               </div>
             </div>

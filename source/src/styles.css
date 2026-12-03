@@ -126,7 +126,6 @@ section[id], main[id] { scroll-margin-top: 6.5rem; }
 .project-preview { display: grid; place-items: center; padding: .9rem; background: radial-gradient(ellipse at 88% 0%,#255499,transparent 80%),#182541; color: #eef4ff; }
 .project-logo { display: block; width: 112px; height: 112px; object-fit: contain; }
 .project-preview.ride { background: repeating-linear-gradient(32deg,transparent 0 22px,#99c2ff23 23px 24px,transparent 25px 45px),#203453; }
-.project-preview.compiler { background: #172c40; }
 .project-preview pre { font-size: clamp(.7rem,1.2vw,.84rem); white-space: pre-wrap; }
 .project-preview strong { color: #a4f1ff; }
 .task-mock { width: min(100%,245px); background: #111b30c9; border: 1px solid #afc6ff50; border-radius: .6rem; padding: .65rem; font-size: .82rem; }
