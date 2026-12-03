@@ -11,6 +11,10 @@ const navigation = [
 ];
 const themeKey = 'ahsaan-portfolio-theme';
 
+function assetUrl(path: string) {
+  return new URL(path.replace(/^\/+/, ''), document.baseURI).href;
+}
+
 function ThemeToggle() {
   const [theme, setTheme] = useState(document.documentElement.dataset.theme ?? 'light');
   useEffect(() => {
@@ -50,7 +54,7 @@ function Header() {
   return <header className="nav shell" onKeyDown={event => {
     if (event.key === 'Escape' && open) { setOpen(false); menuButton.current?.focus(); }
   }}>
-    <a className="brand" href="#home" onClick={() => setOpen(false)}><img className="site-logo" src="/site-logo.webp" alt="" width={40} height={40} />{profile.name}</a>
+    <a className="brand" href="#home" onClick={() => setOpen(false)}><img className="site-logo" src={assetUrl('/site-logo.webp')} alt="" width={40} height={40} />{profile.name}</a>
     <nav aria-label="Main navigation" className={open ? 'nav-links open' : 'nav-links'} id="navigation">
       {navigation.map(([id, label]) => <a key={id} href={`#${id}`} aria-current={active === id ? 'location' : undefined} onClick={() => setOpen(false)}>{label}</a>)}
     </nav>
@@ -80,20 +84,20 @@ const issuerLogos: Record<string, string> = {
 };
 
 function HackerRankLogo() {
-  return <img className="hackerrank-logo" src="/skill-icons/hackerrank.svg" alt="" width={18} height={18} loading="lazy" />;
+  return <img className="hackerrank-logo" src={assetUrl('/skill-icons/hackerrank.svg')} alt="" width={18} height={18} loading="lazy" />;
 }
 
 const OpenEmailDialog = createContext<(() => void) | undefined>(undefined);
 
 function GmailIcon() {
-  return <img src="/skill-icons/gmail.png" alt="" width={20} height={20} />;
+  return <img src={assetUrl('/skill-icons/gmail.png')} alt="" width={20} height={20} />;
 }
 
 function SocialLinks({ showEmail = true }: { showEmail?: boolean }) {
   const openEmailDialog = useContext(OpenEmailDialog);
   return <div className="social flex flex-wrap gap-3">
     {profile.github && <a href={profile.github}><Github /> GitHub</a>}
-    {profile.linkedIn && <a href={profile.linkedIn}><img src="/skill-icons/linkedin.png" alt="" width={18} height={18} loading="lazy" /> LinkedIn</a>}
+    {profile.linkedIn && <a href={profile.linkedIn}><img src={assetUrl('/skill-icons/linkedin.png')} alt="" width={18} height={18} loading="lazy" /> LinkedIn</a>}
     {showEmail && profile.email && <button type="button" aria-haspopup="dialog" onClick={openEmailDialog}><GmailIcon /> Gmail</button>}
     {profile.codingProfiles.map(item => <a href={item.url} key={item.name}>{item.name === 'HackerRank' && <HackerRankLogo />}{item.name}</a>)}
   </div>;
@@ -120,7 +124,7 @@ function Hero() {
         <pre><code><span className="syntax-muted">// TaskFlow · domain model</span>{'\n'}<span className="syntax-key">struct</span>{' Task {\n    int id;\n    std::string title;\n    bool completed = '}<span className="syntax-key">false</span>{';\n};\n\n'}<span className="syntax-muted">// Mark a task as complete</span>{'\n'}<span className="syntax-key">void</span>{' complete(Task& task) {\n    task.completed = '}<span className="syntax-key">true</span>{';\n}'}</code></pre>
       </div>
       <div className="hero-identity panel">
-        <img className="site-logo avatar" src={profile.photo || '/site-logo.webp'} alt={profile.photo ? profile.name : ''} width={46} height={46} />
+        <img className="site-logo avatar" src={assetUrl(profile.photo || '/site-logo.webp')} alt={profile.photo ? profile.name : ''} width={46} height={46} />
         <div><strong>{profile.goal}</strong><small><MapPin /> {profile.location}</small></div>
       </div>
     </div>
@@ -157,7 +161,7 @@ function Tags({ items, showSkillIcons = false }: { items: string[]; showSkillIco
   return <ul className="tags flex flex-wrap gap-2">{items.map(item => {
     const icon = showSkillIcons ? skillIcons[item] : undefined;
     return <li key={item} className={showSkillIcons ? 'skill-tag' : undefined}>
-      {icon && <img className={icon === 'github' ? 'skill-icon-github' : undefined} src={`/skill-icons/${icon}.svg`} alt="" width={18} height={18} loading="lazy" />}
+      {icon && <img className={icon === 'github' ? 'skill-icon-github' : undefined} src={assetUrl(`/skill-icons/${icon}.svg`)} alt="" width={18} height={18} loading="lazy" />}
       {showSkillIcons && item === 'Responsive design' && <MonitorSmartphone aria-hidden="true" width={18} height={18} />}
       {item}
     </li>;
@@ -165,10 +169,10 @@ function Tags({ items, showSkillIcons = false }: { items: string[]; showSkillIco
 }
 
 function ProjectPreview({ project }: { project: Project }) {
-  if (project.image) return <img className="project-image" src={project.image} alt={`${project.name} interface`} loading="lazy" />;
+  if (project.image) return <img className="project-image" src={assetUrl(project.image)} alt={`${project.name} interface`} loading="lazy" />;
   return <div className={`project-preview ${project.preview}`}>
     {project.preview === 'tasks' && <div className="task-mock"><strong>TaskFlow <small>Interface concept</small></strong><span><Check /> Create a task</span><span><Check /> Validate its ID</span><span><ChevronDown /> Connect the frontend</span></div>}
-    {project.logo && <img className="project-logo" src={project.logo} alt={`${project.name} logo`} width={112} height={112} loading="lazy" />}
+    {project.logo && <img className="project-logo" src={assetUrl(project.logo)} alt={`${project.name} logo`} width={112} height={112} loading="lazy" />}
     {project.preview === 'ride' && !project.logo && <div className="ride-mock"><MapPin /><span /><MapPin /><small>Rider to driver</small></div>}
     {project.preview === 'custom' && <Braces aria-hidden="true" />}
   </div>;
@@ -293,7 +297,7 @@ export function App() {
         <div className="about-grid grid gap-4 md:grid-cols-3">
           <article className="panel info md:col-span-2">
             <div className="about-intro">
-              {profile.photo && <img className="profile-photo" src={profile.photo} alt={profile.name} width={144} height={144} loading="lazy" />}
+              {profile.photo && <img className="profile-photo" src={assetUrl(profile.photo)} alt={profile.name} width={144} height={144} loading="lazy" />}
               <div>
                 <h3>{profile.name}</h3>
                 <p><strong>BSc in Computer Science (UG)</strong></p>
@@ -316,17 +320,17 @@ export function App() {
       </Section>
       <Section id="credentials" title="Certifications and Achievements">
         <div className="grid gap-4 sm:grid-cols-2">{credentials.map(item => <article className="panel info" key={item.name}>
-          {item.image ? <img className={item.kind === 'badge' ? 'credential-image credential-badge' : 'credential-image'} src={item.image} loading="lazy" alt={`${item.name} ${item.kind ?? 'certificate'}`} /> : <Trophy className="accent-icon" />}
+          {item.image ? <img className={item.kind === 'badge' ? 'credential-image credential-badge' : 'credential-image'} src={assetUrl(item.image)} loading="lazy" alt={`${item.name} ${item.kind ?? 'certificate'}`} /> : <Trophy className="accent-icon" />}
           <h3>{item.name}</h3>
           {item.issuer && <p className="credential-issuer">
-            {issuerLogos[item.issuer] && <img src={issuerLogos[item.issuer]} alt="" width={54} height={36} loading="lazy" />}
+            {issuerLogos[item.issuer] && <img src={assetUrl(issuerLogos[item.issuer])} alt="" width={54} height={36} loading="lazy" />}
             <span>{item.issuer}</span>
           </p>}
           {(item.displayMeta || item.date || item.duration || item.id) && <p className="credential-meta">{item.displayMeta ?? [item.date, item.duration, item.id].filter(Boolean).join(' · ')}</p>}
           {item.verificationCode && <p>On the verification page, enter <strong>{item.verificationCode}</strong> as the verification code.</p>}
           {item.instructors && <p>Taught by {item.instructors}</p>}
           <div className="flex flex-wrap gap-3">
-            {item.image && item.kind !== 'badge' && <a href={item.image} aria-label={`View ${item.kind ?? 'certificate'}: ${item.name}`}>View {item.kind ?? 'certificate'}</a>}
+            {item.image && item.kind !== 'badge' && <a href={assetUrl(item.image)} aria-label={`View ${item.kind ?? 'certificate'}: ${item.name}`}>View {item.kind ?? 'certificate'}</a>}
             {item.url && <a href={item.url} aria-label={`Verify credential: ${item.name}`}>Verify credential</a>}
           </div>
         </article>)}</div>
@@ -338,7 +342,7 @@ export function App() {
       <Contact />
     </main>
     <footer className="shell footer">
-      <div><a className="brand" href="#home"><img className="site-logo" src="/site-logo.webp" alt="" width={40} height={40} />{profile.name}</a><p>Designed with Purpose. Built with Code.</p><small>© {new Date().getFullYear()} {profile.name}</small></div>
+      <div><a className="brand" href="#home"><img className="site-logo" src={assetUrl('/site-logo.webp')} alt="" width={40} height={40} />{profile.name}</a><p>Designed with Purpose. Built with Code.</p><small>© {new Date().getFullYear()} {profile.name}</small></div>
       <div className="grid gap-3"><nav aria-label="Footer navigation" className="flex flex-wrap gap-3"><a href="#projects">Projects</a><a href="#education">Education</a><a href="#contact">Contact</a></nav><SocialLinks /></div>
       <a className="icon-button" href="#home" aria-label="Back to top"><ArrowUp /></a>
     </footer>
