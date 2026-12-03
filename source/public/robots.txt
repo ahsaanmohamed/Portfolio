@@ -1,3 +1,2 @@
 User-agent: *
 Disallow: /
-Sitemap: https://ahsaan-portfolio.graciousgrackle2.chatgpt.site/sitemap.xml
