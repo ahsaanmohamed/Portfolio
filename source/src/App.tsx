@@ -1,0 +1,358 @@
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import type { FormEvent, ReactNode } from 'react';
+import { motion, useReducedMotion, useScroll } from 'framer-motion';
+import { Activity, ArrowUp, Braces, Check, ChevronDown, CodeXml, Download, Github, GraduationCap, MapPin, Menu, MonitorSmartphone, Moon, Sun, Terminal, Trophy, X } from 'lucide-react';
+import { credentials, education, learning, profile, projects, skillGroups } from './data';
+import type { Project } from './data';
+
+const navigation = [
+  ['home', 'Home'], ['about', 'About'], ['skills', 'Skills'], ['projects', 'Projects'],
+  ['education', 'Education'], ['credentials', 'Certifications'], ['contact', 'Contact'],
+];
+const themeKey = 'ahsaan-portfolio-theme';
+
+function ThemeToggle() {
+  const [theme, setTheme] = useState(document.documentElement.dataset.theme ?? 'light');
+  useEffect(() => {
+    const media = matchMedia('(prefers-color-scheme: dark)');
+    const update = () => {
+      let saved;
+      try { saved = localStorage.getItem(themeKey); } catch { /* Storage is optional. */ }
+      if (saved !== 'light' && saved !== 'dark') setTheme(media.matches ? 'dark' : 'light');
+    };
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
+  const next = theme === 'dark' ? 'light' : 'dark';
+  return <button className="icon-button" type="button" aria-label={`Switch to ${next} mode`} onClick={() => {
+    setTheme(next);
+    try { localStorage.setItem(themeKey, next); } catch { /* Keep the selection for this visit. */ }
+  }}>{next === 'light' ? <Sun /> : <Moon />}</button>;
+}
+
+function Header() {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState('home');
+  const menuButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const update = () => {
+      const current = [...navigation].reverse().find(([id]) => {
+        const section = document.getElementById(id);
+        return section && section.getBoundingClientRect().top <= 170;
+      });
+      setActive(current?.[0] ?? 'home');
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
+  return <header className="nav shell" onKeyDown={event => {
+    if (event.key === 'Escape' && open) { setOpen(false); menuButton.current?.focus(); }
+  }}>
+    <a className="brand" href="#home" onClick={() => setOpen(false)}><img className="site-logo" src="/site-logo.webp" alt="" width={40} height={40} />{profile.name}</a>
+    <nav aria-label="Main navigation" className={open ? 'nav-links open' : 'nav-links'} id="navigation">
+      {navigation.map(([id, label]) => <a key={id} href={`#${id}`} aria-current={active === id ? 'location' : undefined} onClick={() => setOpen(false)}>{label}</a>)}
+    </nav>
+    <div className="flex items-center gap-2">
+      {profile.cv && <a className="icon-button cv" href={profile.cv} download aria-label="Download CV"><Download /></a>}
+      <ThemeToggle />
+      <button ref={menuButton} className="icon-button menu" type="button" aria-controls="navigation" aria-expanded={open} aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
+    </div>
+  </header>;
+}
+
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  const reduced = useReducedMotion();
+  return <motion.section className="section" id={id} aria-labelledby={`${id}-heading`}
+    initial={reduced ? false : { y: 10 }} whileInView={{ y: 0 }} viewport={{ once: true }}
+    transition={{ duration: .35 }}>
+    <h2 id={`${id}-heading`}>{title}</h2>{children}
+  </motion.section>;
+}
+
+const issuerLogos: Record<string, string> = {
+  'University of Moratuwa (CODL)': '/issuer-logos/moratuwa-mark.webp',
+  'Lanka Education and Research Network (LEARN)': '/issuer-logos/learn-mark.webp',
+  Udemy: '/issuer-logos/udemy-mark.webp',
+  TryHackMe: '/issuer-logos/tryhackme.svg',
+  HackerRank: '/skill-icons/hackerrank.svg',
+};
+
+function HackerRankLogo() {
+  return <img className="hackerrank-logo" src="/skill-icons/hackerrank.svg" alt="" width={18} height={18} loading="lazy" />;
+}
+
+const OpenEmailDialog = createContext<(() => void) | undefined>(undefined);
+
+function GmailIcon() {
+  return <img src="/skill-icons/gmail.png" alt="" width={20} height={20} />;
+}
+
+function SocialLinks({ showEmail = true }: { showEmail?: boolean }) {
+  const openEmailDialog = useContext(OpenEmailDialog);
+  return <div className="social flex flex-wrap gap-3">
+    {profile.github && <a href={profile.github}><Github /> GitHub</a>}
+    {profile.linkedIn && <a href={profile.linkedIn}><img src="/skill-icons/linkedin.png" alt="" width={18} height={18} loading="lazy" /> LinkedIn</a>}
+    {showEmail && profile.email && <button type="button" aria-haspopup="dialog" onClick={openEmailDialog}><GmailIcon /> Gmail</button>}
+    {profile.codingProfiles.map(item => <a href={item.url} key={item.name}>{item.name === 'HackerRank' && <HackerRankLogo />}{item.name}</a>)}
+  </div>;
+}
+
+function Hero() {
+  return <section className="hero" id="home" aria-labelledby="intro">
+    <div className="hero-copy">
+      {profile.availableForInternships && <p className="availability"><span /> Open to internships</p>}
+      <p className="role">{profile.title}</p>
+      <h1 id="intro">Hi, I’m <span>{profile.name}.</span></h1>
+      <p className="hero-lead"></p>
+      <p>I’m an aspiring software engineer at Eastern University’s Trincomalee Campus, turning computer science concepts into practical projects.</p>
+      <div className="flex flex-wrap gap-3 hero-actions">
+        <a className="button primary" href="#projects">View projects</a>
+        <a className="button" href="#contact">Contact me</a>
+        {profile.cv && <a className="button" href={profile.cv} download><Download /> Download CV</a>}
+      </div>
+      <SocialLinks />
+    </div>
+    <div className="hero-media">
+      <div className="editor panel">
+        <div className="editor-bar"><Terminal /> task_manager.cpp <span>C++</span></div>
+        <pre><code><span className="syntax-muted">// TaskFlow · domain model</span>{'\n'}<span className="syntax-key">struct</span>{' Task {\n    int id;\n    std::string title;\n    bool completed = '}<span className="syntax-key">false</span>{';\n};\n\n'}<span className="syntax-muted">// Mark a task as complete</span>{'\n'}<span className="syntax-key">void</span>{' complete(Task& task) {\n    task.completed = '}<span className="syntax-key">true</span>{';\n}'}</code></pre>
+      </div>
+      <div className="hero-identity panel">
+        <img className="site-logo avatar" src="/site-logo.webp" alt="" width={46} height={46} />
+        <div><strong>{profile.goal}</strong><small><MapPin /> {profile.location}</small></div>
+      </div>
+    </div>
+  </section>;
+}
+
+function Filters({ options, value, select, label }: { options: string[]; value: string; select: (value: string) => void; label: string }) {
+  return <div className="filters flex flex-wrap gap-2" role="group" aria-label={label}>
+    {options.map(option => <button key={option} type="button" aria-pressed={value === option} onClick={() => select(option)}>{option}</button>)}
+  </div>;
+}
+
+function Skills() {
+  const [filter, setFilter] = useState('All');
+  return <Section id="skills" title="Technical skills">
+    <Filters options={['All', ...skillGroups.map(group => group.name)]} value={filter} select={setFilter} label="Skill categories" />
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {skillGroups.filter(group => filter === 'All' || group.name === filter).map(group => <article key={group.name} className="panel info">
+        <CodeXml className="accent-icon" /><h3>{group.name}</h3>
+        <p className="muted-label">Familiar</p><Tags items={group.familiar} showSkillIcons />
+        <p className="muted-label">Currently learning</p><Tags items={group.learning} showSkillIcons />
+      </article>)}
+    </div>
+  </Section>;
+}
+
+const skillIcons: Record<string, string> = {
+  C: 'c', 'C++': 'cplusplus', JavaScript: 'javascript', Python: 'python',
+  HTML5: 'html5', CSS3: 'css3', React: 'react',
+  'VS Code': 'vscode', Git: 'git', GitHub: 'github',
+};
+
+function Tags({ items, showSkillIcons = false }: { items: string[]; showSkillIcons?: boolean }) {
+  return <ul className="tags flex flex-wrap gap-2">{items.map(item => {
+    const icon = showSkillIcons ? skillIcons[item] : undefined;
+    return <li key={item} className={showSkillIcons ? 'skill-tag' : undefined}>
+      {icon && <img className={icon === 'github' ? 'skill-icon-github' : undefined} src={`/skill-icons/${icon}.svg`} alt="" width={18} height={18} loading="lazy" />}
+      {showSkillIcons && item === 'Responsive design' && <MonitorSmartphone aria-hidden="true" width={18} height={18} />}
+      {item}
+    </li>;
+  })}</ul>;
+}
+
+function ProjectPreview({ project }: { project: Project }) {
+  if (project.image) return <img className="project-image" src={project.image} alt={`${project.name} interface`} loading="lazy" />;
+  return <div className={`project-preview ${project.preview}`}>
+    {project.preview === 'tasks' && <div className="task-mock"><strong>TaskFlow <small>Interface concept</small></strong><span><Check /> Create a task</span><span><Check /> Validate its ID</span><span><ChevronDown /> Connect the frontend</span></div>}
+    {project.logo && <img className="project-logo" src={project.logo} alt={`${project.name} logo`} width={112} height={112} loading="lazy" />}
+    {project.preview === 'ride' && !project.logo && <div className="ride-mock"><MapPin /><span /><MapPin /><small>Rider to driver</small></div>}
+    {project.preview === 'compiler' && <pre>INPUT   3 + 2 * 5{'\n'}PARSE   Add(3, Multiply(2, 5)){'\n'}<strong>RESULT  13</strong></pre>}
+    {project.preview === 'custom' && <Braces aria-hidden="true" />}
+  </div>;
+}
+
+function Projects() {
+  const [filter, setFilter] = useState('All');
+  return <Section id="projects" title="Featured projects">
+    <Filters options={['All', ...new Set(projects.map(project => project.category))]} value={filter} select={setFilter} label="Project categories" />
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {projects.filter(project => filter === 'All' || project.category === filter).map(project => <article className="panel project" key={project.name}>
+        <ProjectPreview project={project} />
+        <div className="info">
+          <p className="muted-label">{project.status}</p><h3>{project.name}</h3><p>{project.description}</p>
+          <Tags items={project.stack} />
+          <details><summary>View project details</summary>
+            <ul className="list">{project.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
+            <div className="flex flex-wrap gap-3">{project.repository && <a href={project.repository}>Repository</a>}{project.demo && <a href={project.demo}>Live demo</a>}</div>
+          </details>
+        </div>
+      </article>)}
+    </div>
+  </Section>;
+}
+
+type Repository = { id: number; name: string; html_url: string; language: string | null; description: string | null };
+function DeveloperActivity() {
+  const username = profile.githubUsername;
+  const [repos, setRepos] = useState<Repository[]>([]);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  useEffect(() => {
+    if (!username) return;
+    const controller = new AbortController();
+    fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=6`, { signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error('GitHub request failed');
+        return response.json() as Promise<Repository[]>;
+      })
+      .then(data => { if (!controller.signal.aborted) { setRepos(data); setStatus('ready'); } })
+      .catch(() => { if (!controller.signal.aborted) setStatus('error'); });
+    return () => controller.abort();
+  }, [username]);
+  return <Section id="activity" title="Developer activity">
+    <div className="panel info">
+      <Activity className="accent-icon" /><h3>Current focus</h3>
+      <p>Developing TaskFlow and practicing C++ object-oriented programming and data structures.</p>
+      <h3 className="hackerrank-label"><HackerRankLogo /> HackerRank badges</h3>
+      <Tags items={profile.codingBadges} />
+      {username && <>
+        <h3>Recent public repositories</h3>
+        {status === 'loading' && <p role="status">Loading public repositories…</p>}
+        {status === 'error' && <p role="status">GitHub activity is temporarily unavailable.</p>}
+        {status === 'ready' && (repos.length ? <ul className="list">{repos.map(repo => <li key={repo.id}><a href={repo.html_url}>{repo.name}</a>{repo.language && ` · ${repo.language}`}{repo.description && ` — ${repo.description}`}</li>)}</ul> : <p>No public repositories found.</p>)}
+        <a href={`https://github.com/${encodeURIComponent(username)}`}>View contribution activity on GitHub</a>
+      </>}
+      <SocialLinks />
+    </div>
+  </Section>;
+}
+
+function Contact() {
+  const openEmailDialog = useContext(OpenEmailDialog);
+  const endpoint = import.meta.env.VITE_CONTACT_ENDPOINT?.trim();
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  async function send(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!endpoint || state === 'sending') return;
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    if ([...fields.values()].some(value => typeof value === 'string' && !value.trim())) { setState('error'); return; }
+    setState('sending');
+    try {
+      const response = await fetch(endpoint, { method: 'POST', body: fields, headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error('Delivery failed');
+      form.reset();
+      setState('sent');
+    } catch { setState('error'); }
+  }
+  return <Section id="contact" title="Get in touch">
+    <div className="panel info contact">
+      <div><h3>Internships and collaboration</h3><p><MapPin className="inline-icon" /> {profile.location}</p>
+        {profile.email && <button type="button" className="contact-mail" aria-haspopup="dialog" onClick={openEmailDialog}>
+            <GmailIcon />
+            <span><strong>Email Me</strong><span>{profile.email}</span></span>
+          </button>}
+        <SocialLinks showEmail={false} />
+        {!endpoint && !profile.email && !profile.linkedIn && !profile.github && <p>Contact details will be added here.</p>}
+      </div>
+      {endpoint && <form onSubmit={send} className="grid gap-3">
+        <label>Full name<input name="name" autoComplete="name" required maxLength={120} /></label>
+        <label>Email address<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
+        <label>Subject<input name="subject" required maxLength={160} /></label>
+        <label>Message<textarea name="message" rows={5} required maxLength={4000} /></label>
+        <button className="button primary" type="submit" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Send message'}</button>
+        <div role="status">{state === 'sent' && 'Message sent.'}{state === 'error' && 'The message could not be sent. Check each field and try again.'}</div>
+      </form>}
+    </div>
+  </Section>;
+}
+
+export function App() {
+  const { scrollYProgress } = useScroll();
+  const emailDialog = useRef<HTMLDialogElement>(null);
+  const [copyStatus, setCopyStatus] = useState('');
+
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopyStatus('Email address copied.');
+    } catch {
+      setCopyStatus('Copy unavailable. Select and copy the address above.');
+    }
+  }
+
+  return <OpenEmailDialog.Provider value={() => emailDialog.current?.showModal()}>
+    <a className="skip" href="#main">Skip to content</a>
+    <motion.div className="progress" style={{ scaleX: scrollYProgress }} aria-hidden="true" />
+    <Header />
+    <main className="shell" id="main">
+      <Hero />
+      <Section id="about" title="About me">
+        <div className="about-grid grid gap-4 md:grid-cols-3">
+          <article className="panel info md:col-span-2">
+            <div className="about-intro">
+              {profile.photo && <img className="profile-photo" src={profile.photo} alt={profile.name} width={144} height={144} loading="lazy" />}
+              <div>
+                <h3>{profile.name}</h3>
+                <p><strong>BSc in Computer Science (UG)</strong></p>
+                <p>{profile.campus}, {profile.university}</p>
+                <p>I’m a computer science undergraduate working toward a career in software engineering. I learn by building projects that put my coursework into practice. With TaskFlow, I’m exploring how a C++ backend connects to a web interface. My mini-compiler taught me how to tokenize, parse, and evaluate expressions in C.</p>
+                <p>I’m developing my skills in data structures, algorithms, and web development, and I’m interested in cybersecurity and artificial intelligence.</p>
+              </div>
+            </div>
+          </article>
+          <article className="panel info"><GraduationCap className="accent-icon" /><h3>{profile.university}</h3><p>{profile.campus} · {profile.title}</p></article>
+          {profile.stats.map(stat => <article key={stat.label} className="panel info"><h3>{stat.value}</h3><p>{stat.label}</p></article>)}
+        </div>
+      </Section>
+      <Skills /><Projects />
+      <Section id="education" title="Education">
+        <div className="timeline"><article className="panel info"><GraduationCap className="accent-icon" /><h3>{profile.university}</h3>
+          <p>{profile.campus} · {education.degree}</p>
+          <details><summary>Coursework and objectives</summary><Tags items={education.coursework} /><p>{education.objective}</p></details>
+        </article></div>
+      </Section>
+      <Section id="credentials" title="Certifications and Achievements">
+        <div className="grid gap-4 sm:grid-cols-2">{credentials.map(item => <article className="panel info" key={item.name}>
+          {item.image ? <img className={item.kind === 'badge' ? 'credential-image credential-badge' : 'credential-image'} src={item.image} loading="lazy" alt={`${item.name} ${item.kind ?? 'certificate'}`} /> : <Trophy className="accent-icon" />}
+          <h3>{item.name}</h3>
+          {item.issuer && <p className="credential-issuer">
+            {issuerLogos[item.issuer] && <img src={issuerLogos[item.issuer]} alt="" width={54} height={36} loading="lazy" />}
+            <span>{item.issuer}</span>
+          </p>}
+          {(item.displayMeta || item.date || item.duration || item.id) && <p className="credential-meta">{item.displayMeta ?? [item.date, item.duration, item.id].filter(Boolean).join(' · ')}</p>}
+          {item.verificationCode && <p>On the verification page, enter <strong>{item.verificationCode}</strong> as the verification code.</p>}
+          {item.instructors && <p>Taught by {item.instructors}</p>}
+          <div className="flex flex-wrap gap-3">
+            {item.image && item.kind !== 'badge' && <a href={item.image} aria-label={`View ${item.kind ?? 'certificate'}: ${item.name}`}>View {item.kind ?? 'certificate'}</a>}
+            {item.url && <a href={item.url} aria-label={`Verify credential: ${item.name}`}>Verify credential</a>}
+          </div>
+        </article>)}</div>
+      </Section>
+      <DeveloperActivity />
+      <Section id="learning" title="Currently learning">
+        <ol className="timeline grid gap-3">{learning.map(item => <li className="panel info" key={item.title}><h3>{item.title}</h3><p>{item.milestone}</p></li>)}</ol>
+      </Section>
+      <Contact />
+    </main>
+    <footer className="shell footer">
+      <div><a className="brand" href="#home"><img className="site-logo" src="/site-logo.webp" alt="" width={40} height={40} />{profile.name}</a><p>Designed with Purpose. Built with Code.</p><small>© {new Date().getFullYear()} {profile.name}</small></div>
+      <div className="grid gap-3"><nav aria-label="Footer navigation" className="flex flex-wrap gap-3"><a href="#projects">Projects</a><a href="#education">Education</a><a href="#contact">Contact</a></nav><SocialLinks /></div>
+      <a className="icon-button" href="#home" aria-label="Back to top"><ArrowUp /></a>
+    </footer>
+    {profile.email && <dialog ref={emailDialog} onClose={() => setCopyStatus('')} className="email-dialog panel info" aria-labelledby="email-dialog-title" aria-describedby="email-recipient">
+      <h3 id="email-dialog-title">Choose an email app</h3>
+      <p id="email-recipient">To: {profile.email}</p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className="button" autoFocus onClick={() => emailDialog.current?.close()}>Close</button>
+        <a className="button primary" href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(profile.email)}`} target="_blank" rel="noopener noreferrer" onClick={() => emailDialog.current?.close()}><GmailIcon /> Open Gmail</a>
+        <a className="button" href={`https://outlook.live.com/mail/0/deeplink/compose?to=${encodeURIComponent(profile.email)}`} target="_blank" rel="noopener noreferrer" onClick={() => emailDialog.current?.close()}>Open Outlook</a>
+        <button type="button" className="button" onClick={copyEmail}>Copy email address</button>
+      </div>
+      <div role="status">{copyStatus}</div>
+    </dialog>}
+  </OpenEmailDialog.Provider>;
+}
