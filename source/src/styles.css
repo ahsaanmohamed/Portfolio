@@ -195,7 +195,7 @@ input, textarea { border: 1px solid var(--border); background: var(--secondary);
 }
 
 .hackerrank-logo { display: inline-block; flex: none; vertical-align: text-bottom; }
-.hackerrank-label { display: flex; align-items: center; gap: .45rem; }
+.hackerrank-label { display: flex; align-items: center; gap: .45rem; margin: .65rem 0 .55rem; }
 
 .credential-issuer { display: flex; align-items: center; gap: .6rem; }
 .credential-issuer img {
