@@ -1,5 +1,0 @@
-Extract all files into one folder, then open index.html in Chrome, Edge, or Firefox. Keep the files together. No installation or server is required.
-
-Gmail, Outlook, social profiles, and external credential verification require internet access.
-
-Editable React and TypeScript files are in source/.
