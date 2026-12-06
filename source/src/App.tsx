@@ -326,7 +326,7 @@ export function App() {
             {issuerLogos[item.issuer] && <img src={assetUrl(issuerLogos[item.issuer])} alt="" width={54} height={36} loading="lazy" />}
             <span>{item.issuer}</span>
           </p>}
-          {(item.displayMeta || item.date || item.duration || item.id) && <p className="credential-meta">{item.displayMeta ?? [item.date, item.duration, item.id].filter(Boolean).join(' · ')}</p>}
+          {(item.date || item.id) && <p className="credential-meta">{[item.date, item.id].filter(Boolean).join(' · ')}</p>}
           {item.verificationCode && <p>On the verification page, enter <strong>{item.verificationCode}</strong> as the verification code.</p>}
           {item.instructors && <p>Taught by {item.instructors}</p>}
           <div className="flex flex-wrap gap-3">
