@@ -23,4 +23,6 @@ npm run preview
 
 ## Deploy
 
+GitHub Pages is deployed by `.github/workflows/static.yml`. Push to `main` and the workflow installs dependencies in `source/`, builds the app, and publishes `source/dist/`.
+
 On Vercel or Netlify, import the Git repository, choose Vite, and set the build command to `npm run build` and output directory to `dist`. Set `VITE_CONTACT_ENDPOINT` in the hosting dashboard if needed. Update the Open Graph URL in `index.html` and the origin in `public/sitemap.xml` and `public/robots.txt` to match the deployed domain. The private Sites deployment blocks crawler indexing via `robots.txt`. Permit indexing there only when the site is intended to be public.
