@@ -4,6 +4,9 @@ name: Deploy portfolio to Pages
 on:
   push:
     branches: ["main"]
+    paths:
+      - ".github/workflows/static.yml"
+      - "source/**"
   workflow_dispatch:
 
 permissions:
