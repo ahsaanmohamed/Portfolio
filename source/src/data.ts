@@ -60,9 +60,14 @@ export const learning = [
 ];
 
 export type Credential = {
-  name: string; issuer?: string; date?: string; duration?: string; instructors?: string; id?: string; verificationCode?: string; displayMeta?: string; image?: string; url?: string; kind?: 'badge';
+  name: string; issuer?: string; date?: string; instructors?: string; id?: string; verificationCode?: string; image?: string; url?: string; kind?: 'badge';
 };
-export const credentials: Credential[] = [
+const credentialTimestamp = (date?: string) => {
+  const timestamp = date ? Date.parse(date) : Number.NaN;
+  return Number.isNaN(timestamp) ? Number.NEGATIVE_INFINITY : timestamp;
+};
+
+const credentialList: Credential[] = [
   {
     name: 'Problem Solving (Intermediate)', issuer: 'HackerRank',
     date: '29 November 2026', id: '9374118C62D8',
@@ -77,15 +82,17 @@ export const credentials: Credential[] = [
   },
   {
     name: 'AI Fundamentals', issuer: 'Lanka Education and Research Network (LEARN)',
-    id: 'LEARN/AF/26/B02/3725', image: '/certificates/ai-fundamentals.webp',
+    date: '10 June 2026', id: 'LEARN/AF/26/B02/3725', image: '/certificates/ai-fundamentals.webp',
   },
   {
     name: 'Front-End Web Development', issuer: 'University of Moratuwa (CODL)',
+    date: '6 February 2023',
     verificationCode: 'foVSDQErEt', image: '/certificates/frontend-development.webp',
     url: 'https://open.uom.lk/verify',
   },
   {
     name: 'Web Design for Beginners', issuer: 'University of Moratuwa (CODL)',
+    date: '23 July 2022',
     verificationCode: 'Eb6HP360RI', image: '/certificates/web-design.webp',
     url: 'https://open.uom.lk/verify',
   },
@@ -96,16 +103,16 @@ export const credentials: Credential[] = [
   },
   {
     name: 'C Programming For Beginners - Master the C Language', issuer: 'Udemy',
-    date: '14 February 2026', duration: '25.5 hours',
+    date: '14 February 2026',
     instructors: "Tim Buchalka's Learn Programming Academy and Jason Fedin",
-    displayMeta: '14 February 2026 · 25.5 hours · ', image: '/certificates/udemy-c-beginners.webp',
+    image: '/certificates/udemy-c-beginners.webp',
     url: 'https://ude.my/UC-e6170ce2-c634-465b-99a3-e4c10fc2bcd3',
   },
   {
     name: 'Advanced C Programming Course', issuer: 'Udemy',
-    date: '6 March 2026', duration: '29 hours',
+    date: '6 March 2026',
     instructors: "Tim Buchalka's Learn Programming Academy and Jason Fedin",
-    displayMeta: '6 March 2026 · 29 hours ·', image: '/certificates/udemy-advanced-c.webp',
+    image: '/certificates/udemy-advanced-c.webp',
     url: 'https://ude.my/UC-d85db851-09d3-49dd-9ce3-0ee32b2a46b1',
   },
   {
@@ -114,3 +121,7 @@ export const credentials: Credential[] = [
     url: 'https://tryhackme.com/mohamedahsaan279/badges/bronze-league?sharerId=69ef0c478b8e5d6824f2a34e',
   },
 ];
+
+export const credentials = credentialList.sort(
+  (a, b) => credentialTimestamp(b.date) - credentialTimestamp(a.date),
+);
