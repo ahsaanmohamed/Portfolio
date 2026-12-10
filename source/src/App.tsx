@@ -87,7 +87,8 @@ function HackerRankLogo() {
   return <img className="hackerrank-logo" src={assetUrl('/skill-icons/hackerrank.svg')} alt="" width={18} height={18} loading="lazy" />;
 }
 
-const OpenEmailDialog = createContext<(() => void) | undefined>(undefined);
+type MailDraft = { name: string; email: string; subject: string; message: string };
+const OpenEmailDialog = createContext<((draft?: MailDraft) => void) | undefined>(undefined);
 
 function GmailIcon() {
   return <img src={assetUrl('/skill-icons/gmail.png')} alt="" width={20} height={20} />;
@@ -219,36 +220,28 @@ function DeveloperActivity() {
 
 function Contact() {
   const openEmailDialog = useContext(OpenEmailDialog);
-  const endpoint = import.meta.env.VITE_CONTACT_ENDPOINT?.trim();
-  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
-  async function send(event: FormEvent<HTMLFormElement>) {
+  const [formError, setFormError] = useState('');
+  function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (state === 'sending') return;
     const form = event.currentTarget;
     const fields = new FormData(form);
-    if ([...fields.values()].some(value => typeof value === 'string' && !value.trim())) { setState('error'); return; }
-    if (!endpoint) {
-      const name = String(fields.get('name') ?? '');
-      const email = String(fields.get('email') ?? '');
-      const subject = String(fields.get('subject') ?? '');
-      const message = String(fields.get('message') ?? '');
-      const body = `Name: ${name}\nEmail: ${email}\n\n${message}`;
-      window.location.href = `mailto:${encodeURIComponent(profile.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      setState('sent');
+    if ([...fields.values()].some(value => typeof value === 'string' && !value.trim())) {
+      setFormError('Please complete every field before continuing.');
       return;
     }
-    setState('sending');
-    try {
-      const response = await fetch(endpoint, { method: 'POST', body: fields, headers: { Accept: 'application/json' } });
-      if (!response.ok) throw new Error('Delivery failed');
-      form.reset();
-      setState('sent');
-    } catch { setState('error'); }
+    const draft: MailDraft = {
+      name: String(fields.get('name') ?? ''),
+      email: String(fields.get('email') ?? ''),
+      subject: String(fields.get('subject') ?? ''),
+      message: String(fields.get('message') ?? ''),
+    };
+    setFormError('');
+    openEmailDialog?.(draft);
   }
   return <Section id="contact" title="Get in touch">
     <div className="panel info contact">
       <div className="contact-details"><h3>Internships and collaboration</h3><p><MapPin className="inline-icon" /> {profile.location}</p>
-        {profile.email && <button type="button" className="contact-mail" aria-haspopup="dialog" onClick={openEmailDialog}>
+        {profile.email && <button type="button" className="contact-mail" aria-haspopup="dialog" onClick={() => openEmailDialog?.()}>
             <GmailIcon />
             <span><strong>Gmail</strong><span>{profile.email}</span></span>
           </button>}
@@ -264,7 +257,7 @@ function Contact() {
             <HackerRankLogo />
             <span><strong>HackerRank</strong><span>hackerrank.com/mohamedahsaan</span></span>
           </a>)}
-        {!endpoint && !profile.email && !profile.linkedIn && !profile.github && <p>Contact details will be added here.</p>}
+        {!profile.email && !profile.linkedIn && !profile.github && <p>Contact details will be added here.</p>}
       </div>
       <form onSubmit={send} className="contact-form">
         <div className="contact-personal">
@@ -273,8 +266,8 @@ function Contact() {
         </div>
         <label>Subject<input name="subject" placeholder="What’s this about?" required maxLength={160} /></label>
         <label>Message<textarea name="message" rows={6} placeholder="Tell me about your project…" required maxLength={4000} /></label>
-        <button className="button primary" type="submit" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Send message'}</button>
-        <div role="status">{state === 'sent' && 'Message sent.'}{state === 'error' && 'The message could not be sent. Check each field and try again.'}</div>
+        <button className="button primary" type="submit">Email Me</button>
+        <div role="status">{formError}</div>
       </form>
     </div>
   </Section>;
@@ -284,6 +277,7 @@ export function App() {
   const { scrollYProgress } = useScroll();
   const emailDialog = useRef<HTMLDialogElement>(null);
   const [copyStatus, setCopyStatus] = useState('');
+  const [mailDraft, setMailDraft] = useState<MailDraft | null>(null);
 
   async function copyEmail() {
     try {
@@ -294,7 +288,17 @@ export function App() {
     }
   }
 
-  return <OpenEmailDialog.Provider value={() => emailDialog.current?.showModal()}>
+  const recipient = encodeURIComponent(profile.email);
+  const subject = encodeURIComponent(mailDraft?.subject ?? '');
+  const body = encodeURIComponent(mailDraft ? `Name: ${mailDraft.name}\nEmail: ${mailDraft.email}\n\n${mailDraft.message}` : '');
+  const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${recipient}&su=${subject}&body=${body}`;
+  const outlookComposeUrl = `https://outlook.live.com/mail/0/deeplink/compose?to=${recipient}&subject=${subject}&body=${body}`;
+
+  return <OpenEmailDialog.Provider value={draft => {
+    setMailDraft(draft ?? null);
+    setCopyStatus('');
+    emailDialog.current?.showModal();
+  }}>
     <a className="skip" href="#main">Skip to content</a>
     <motion.div className="progress" style={{ scaleX: scrollYProgress }} aria-hidden="true" />
     <Header />
@@ -353,11 +357,16 @@ export function App() {
       <div className="grid gap-3"><nav aria-label="Footer navigation" className="flex flex-wrap gap-3"><a href="#projects">Projects</a><a href="#education">Education</a><a href="#contact">Contact</a></nav><SocialLinks /></div>
       <a className="icon-button" href="#home" aria-label="Back to top"><ArrowUp /></a>
     </footer>
-    {profile.email && <dialog ref={emailDialog} onClose={() => setCopyStatus('')} className="email-dialog panel info" aria-labelledby="email-dialog-title" aria-describedby="email-recipient">
-      <h3 id="email-dialog-title">Choose an email app</h3>
+    {profile.email && <dialog ref={emailDialog} onClose={() => { setCopyStatus(''); setMailDraft(null); }} className="email-dialog panel info" aria-labelledby="email-dialog-title" aria-describedby="email-recipient">
+      <h3 id="email-dialog-title">{mailDraft ? 'Choose an email app' : 'Email address'}</h3>
       <p id="email-recipient">To: {profile.email}</p>
+      {mailDraft && <p>Your message details will be added to a draft. Review it in your email app and press Send there.</p>}
       <div className="flex flex-wrap gap-2">
         <button type="button" className="button" autoFocus onClick={() => emailDialog.current?.close()}>Close</button>
+        {mailDraft && <>
+          <a className="button primary" href={gmailComposeUrl} target="_blank" rel="noopener noreferrer" onClick={() => emailDialog.current?.close()}><GmailIcon /> Open Gmail</a>
+          <a className="button" href={outlookComposeUrl} target="_blank" rel="noopener noreferrer" onClick={() => emailDialog.current?.close()}>Open Outlook</a>
+        </>}
         <button type="button" className="button" onClick={copyEmail}>Copy email address</button>
       </div>
       <div role="status">{copyStatus}</div>
