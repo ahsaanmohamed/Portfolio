@@ -9,7 +9,7 @@ export const profile = {
   photo: '/profile.webp',
   cv: '',
   email: 'mohamedahsaan279@gmail.com',
-  linkedIn: 'https://www.linkedin.com/in/mohamed-ahsaan-865a3541b',
+  linkedIn: 'https://www.linkedin.com/in/mohamed-ahsaan',
   github: '',
   githubUsername: '',
   codingProfiles: [{ name: 'HackerRank', url: 'https://www.hackerrank.com/profile/mohamedahsaan279' }],
