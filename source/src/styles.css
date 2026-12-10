@@ -14,6 +14,7 @@
   --glass: #ffffffdb;
   --glow: #bfdbfe96;
   --shadow: #24366716;
+  --contact-address: #0f172a;
   font-family: Inter, system-ui, sans-serif;
 }
 :root[data-theme="dark"] {
@@ -30,6 +31,7 @@
   --glass: #101622e0;
   --glow: #133b7978;
   --shadow: #0005;
+  --contact-address: #e2e8f0;
 }
 html { scroll-behavior: smooth; }
 body {
@@ -152,8 +154,90 @@ details .tags { margin-top: .7rem; }
 .contact { display: grid; gap: 1.5rem; }
 .contact:has(form) { grid-template-columns: 1fr 1fr; }
 .inline-icon { display: inline-block; width: 1rem; vertical-align: middle; }
-form label { display: grid; gap: .25rem; }
-input, textarea { border: 1px solid var(--border); background: var(--secondary); border-radius: .5rem; padding: .55rem .65rem; color: var(--text); width: 100%; }
+.contact-details {
+  position: relative;
+  overflow: hidden;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: .85rem;
+  background: linear-gradient(145deg, var(--glass), var(--secondary));
+}
+.contact-details::before {
+  content: "";
+  position: absolute;
+  width: 8rem;
+  height: 8rem;
+  right: -4rem;
+  bottom: -5rem;
+  border-radius: 50%;
+  background: var(--glow);
+  filter: blur(12px);
+}
+.contact-mail {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  width: 100%;
+  max-width: 22rem;
+  margin: 1.25rem 0 .75rem;
+  padding: .75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: .75rem;
+  background: var(--surface);
+  box-shadow: 0 8px 20px var(--shadow);
+  text-align: start;
+  color: var(--text);
+  transition: transform .2s, border-color .2s, box-shadow .2s;
+}
+.contact-mail:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: 0 12px 24px var(--shadow);
+}
+.contact-mail img { flex: none; width: 26px; height: 26px; }
+.contact-mail strong, .contact-mail span { display: block; overflow-wrap: anywhere; color: var(--link); }
+.contact-mail span span { color: var(--contact-address); }
+.contact-mail strong { color: var(--link); }
+.contact-profile {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  width: 100%;
+  max-width: 22rem;
+  margin-bottom: .75rem;
+  padding: .75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: .75rem;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 8px 20px var(--shadow);
+  transition: transform .2s, border-color .2s, box-shadow .2s;
+}
+.contact-profile:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: 0 12px 24px var(--shadow);
+}
+.contact-profile img, .contact-profile .hackerrank-logo {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+.contact-profile strong, .contact-profile span { display: block; overflow-wrap: anywhere; }
+.contact-profile strong { color: var(--link); }
+.contact-profile span span { color: var(--contact-address); }
+.contact-profile:hover span span { color: var(--contact-address); }
+[data-theme="dark"] .github-logo {
+  filter: invert(1);
+}
+.contact-form { display: grid; gap: 1rem; padding: .15rem; }
+.contact-personal { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.contact-form label { display: grid; gap: .45rem; color: var(--text); font-weight: 700; }
+.contact-form input, .contact-form textarea { min-height: 54px; border: 1px solid var(--border); background: var(--secondary); border-radius: .65rem; padding: .75rem 1rem; color: var(--text); width: 100%; font-weight: 400; }
+.contact-form textarea { resize: vertical; }
+.contact-form input::placeholder, .contact-form textarea::placeholder { color: #94a3b8; opacity: 1; }
+.contact-form input:focus, .contact-form textarea:focus { border-color: var(--accent); outline: 2px solid var(--glow); }
+.contact-form .button { width: fit-content; min-height: 50px; padding-inline: 1.4rem; }
 .footer { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 1rem; border-top: 1px solid var(--border); padding-block: 1.7rem; }
 @media (max-width: 880px) {
   .menu { display: grid; }
@@ -164,6 +248,7 @@ input, textarea { border: 1px solid var(--border); background: var(--secondary);
 @media (max-width: 700px) {
   .shell { width: calc(100% - 32px); }
   .hero, .contact:has(form) { grid-template-columns: 1fr; }
+  .contact-personal { grid-template-columns: 1fr; }
   .hero { padding-top: 3rem; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -216,12 +301,6 @@ input, textarea { border: 1px solid var(--border); background: var(--secondary);
 }
 .credential-meta { overflow-wrap: anywhere; }
 
-.contact-mail { display: flex; align-items: center; gap: .75rem; width: fit-content; max-width: 100%; margin-top: 1rem; padding: .75rem; border: 1px solid var(--border); border-radius: .65rem; background: var(--secondary); }
-.contact-mail:hover { border-color: var(--accent); }
-.contact-mail img { flex: none; width: 20px; height: 20px; }
-.contact-mail strong, .contact-mail span { display: block; overflow-wrap: anywhere; }
-
-button.contact-mail { text-align: start; color: var(--link); }
 .email-dialog { margin: auto; width: min(calc(100% - 2rem), 27rem); color: var(--text); }
 .email-dialog::backdrop { background: #080b1299; }
 .email-dialog p { overflow-wrap: anywhere; }

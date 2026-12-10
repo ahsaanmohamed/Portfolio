@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { motion, useReducedMotion, useScroll } from 'framer-motion';
-import { Activity, ArrowUp, Braces, Check, ChevronDown, CodeXml, Download, Github, GraduationCap, MapPin, Menu, MonitorSmartphone, Moon, Sun, Terminal, Trophy, X } from 'lucide-react';
+import { Activity, ArrowUp, Braces, Check, ChevronDown, CodeXml, Download, GraduationCap, MapPin, Menu, MonitorSmartphone, Moon, Sun, Terminal, Trophy, X } from 'lucide-react';
 import { credentials, education, learning, profile, projects, skillGroups } from './data';
 import type { Project } from './data';
 
@@ -93,12 +93,19 @@ function GmailIcon() {
   return <img src={assetUrl('/skill-icons/gmail.png')} alt="" width={20} height={20} />;
 }
 
-function SocialLinks({ showEmail = true }: { showEmail?: boolean }) {
-  const openEmailDialog = useContext(OpenEmailDialog);
+function GitHubIcon() {
+  return <img className="github-logo" src={assetUrl('/skill-icons/github.svg')} alt="" width={26} height={26} />;
+}
+
+function displayUrl(url: string) {
+  return url.replace(/^https?:\/\//, '').replace(/^www\./, '');
+}
+
+function SocialLinks({ showEmail = true, showLinkedIn = true }: { showEmail?: boolean; showLinkedIn?: boolean }) {
   return <div className="social flex flex-wrap gap-3">
-    {profile.github && <a href={profile.github}><Github /> GitHub</a>}
-    {profile.linkedIn && <a href={profile.linkedIn}><img src={assetUrl('/skill-icons/linkedin.png')} alt="" width={18} height={18} loading="lazy" /> LinkedIn</a>}
-    {showEmail && profile.email && <button type="button" aria-haspopup="dialog" onClick={openEmailDialog}><GmailIcon /> Gmail</button>}
+    {showLinkedIn && profile.linkedIn && <a href={profile.linkedIn}><img src={assetUrl('/skill-icons/linkedin.png')} alt="" width={18} height={18} loading="lazy" /> LinkedIn</a>}
+    {showEmail && profile.email && <a href="#contact"><GmailIcon /> Gmail</a>}
+    {profile.github && <a href={profile.github} target="_blank" rel="noopener noreferrer"><GitHubIcon /> GitHub</a>}
     {profile.codingProfiles.map(item => <a href={item.url} key={item.name}>{item.name === 'HackerRank' && <HackerRankLogo />}{item.name}</a>)}
   </div>;
 }
@@ -198,37 +205,14 @@ function Projects() {
   </Section>;
 }
 
-type Repository = { id: number; name: string; html_url: string; language: string | null; description: string | null };
 function DeveloperActivity() {
-  const username = profile.githubUsername;
-  const [repos, setRepos] = useState<Repository[]>([]);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
-  useEffect(() => {
-    if (!username) return;
-    const controller = new AbortController();
-    fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=6`, { signal: controller.signal })
-      .then(response => {
-        if (!response.ok) throw new Error('GitHub request failed');
-        return response.json() as Promise<Repository[]>;
-      })
-      .then(data => { if (!controller.signal.aborted) { setRepos(data); setStatus('ready'); } })
-      .catch(() => { if (!controller.signal.aborted) setStatus('error'); });
-    return () => controller.abort();
-  }, [username]);
   return <Section id="activity" title="Developer activity">
     <div className="panel info">
       <Activity className="accent-icon" /><h3>Current focus</h3>
       <p>Developing TaskFlow and practicing C++ object-oriented programming and data structures.</p>
       <h3 className="hackerrank-label"><HackerRankLogo /> HackerRank badges</h3>
       <Tags items={profile.codingBadges} />
-      {username && <>
-        <h3>Recent public repositories</h3>
-        {status === 'loading' && <p role="status">Loading public repositories…</p>}
-        {status === 'error' && <p role="status">GitHub activity is temporarily unavailable.</p>}
-        {status === 'ready' && (repos.length ? <ul className="list">{repos.map(repo => <li key={repo.id}><a href={repo.html_url}>{repo.name}</a>{repo.language && ` · ${repo.language}`}{repo.description && ` — ${repo.description}`}</li>)}</ul> : <p>No public repositories found.</p>)}
-        <a href={`https://github.com/${encodeURIComponent(username)}`}>View contribution activity on GitHub</a>
-      </>}
-      <SocialLinks />
+      <SocialLinks showEmail={false} showLinkedIn={false} />
     </div>
   </Section>;
 }
@@ -239,10 +223,20 @@ function Contact() {
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!endpoint || state === 'sending') return;
+    if (state === 'sending') return;
     const form = event.currentTarget;
     const fields = new FormData(form);
     if ([...fields.values()].some(value => typeof value === 'string' && !value.trim())) { setState('error'); return; }
+    if (!endpoint) {
+      const name = String(fields.get('name') ?? '');
+      const email = String(fields.get('email') ?? '');
+      const subject = String(fields.get('subject') ?? '');
+      const message = String(fields.get('message') ?? '');
+      const body = `Name: ${name}\nEmail: ${email}\n\n${message}`;
+      window.location.href = `mailto:${encodeURIComponent(profile.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      setState('sent');
+      return;
+    }
     setState('sending');
     try {
       const response = await fetch(endpoint, { method: 'POST', body: fields, headers: { Accept: 'application/json' } });
@@ -253,22 +247,35 @@ function Contact() {
   }
   return <Section id="contact" title="Get in touch">
     <div className="panel info contact">
-      <div><h3>Internships and collaboration</h3><p><MapPin className="inline-icon" /> {profile.location}</p>
+      <div className="contact-details"><h3>Internships and collaboration</h3><p><MapPin className="inline-icon" /> {profile.location}</p>
         {profile.email && <button type="button" className="contact-mail" aria-haspopup="dialog" onClick={openEmailDialog}>
             <GmailIcon />
-            <span><strong>Email Me</strong><span>{profile.email}</span></span>
+            <span><strong>Gmail</strong><span>{profile.email}</span></span>
           </button>}
-        <SocialLinks showEmail={false} />
+        {profile.linkedIn && <a className="contact-profile" href={profile.linkedIn} target="_blank" rel="noopener noreferrer">
+            <img src={assetUrl('/skill-icons/linkedin.png')} alt="" width={26} height={26} />
+            <span><strong>LinkedIn</strong><span>{displayUrl(profile.linkedIn)}</span></span>
+          </a>}
+        {profile.github && <a className="contact-profile" href={profile.github} target="_blank" rel="noopener noreferrer">
+            <GitHubIcon />
+            <span><strong>GitHub</strong><span>{displayUrl(profile.github)}</span></span>
+          </a>}
+        {profile.codingProfiles.map(item => item.name === 'HackerRank' && <a className="contact-profile" key={item.name} href={item.url} target="_blank" rel="noopener noreferrer">
+            <HackerRankLogo />
+            <span><strong>HackerRank</strong><span>hackerrank.com/mohamedahsaan</span></span>
+          </a>)}
         {!endpoint && !profile.email && !profile.linkedIn && !profile.github && <p>Contact details will be added here.</p>}
       </div>
-      {endpoint && <form onSubmit={send} className="grid gap-3">
-        <label>Full name<input name="name" autoComplete="name" required maxLength={120} /></label>
-        <label>Email address<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
-        <label>Subject<input name="subject" required maxLength={160} /></label>
-        <label>Message<textarea name="message" rows={5} required maxLength={4000} /></label>
+      <form onSubmit={send} className="contact-form">
+        <div className="contact-personal">
+          <label>Name<input name="name" autoComplete="name" placeholder="Your name" required maxLength={120} /></label>
+          <label>Email<input name="email" type="email" autoComplete="email" placeholder="your@email.com" required maxLength={254} /></label>
+        </div>
+        <label>Subject<input name="subject" placeholder="What’s this about?" required maxLength={160} /></label>
+        <label>Message<textarea name="message" rows={6} placeholder="Tell me about your project…" required maxLength={4000} /></label>
         <button className="button primary" type="submit" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Send message'}</button>
         <div role="status">{state === 'sent' && 'Message sent.'}{state === 'error' && 'The message could not be sent. Check each field and try again.'}</div>
-      </form>}
+      </form>
     </div>
   </Section>;
 }
@@ -351,8 +358,6 @@ export function App() {
       <p id="email-recipient">To: {profile.email}</p>
       <div className="flex flex-wrap gap-2">
         <button type="button" className="button" autoFocus onClick={() => emailDialog.current?.close()}>Close</button>
-        <a className="button primary" href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(profile.email)}`} target="_blank" rel="noopener noreferrer" onClick={() => emailDialog.current?.close()}><GmailIcon /> Open Gmail</a>
-        <a className="button" href={`https://outlook.live.com/mail/0/deeplink/compose?to=${encodeURIComponent(profile.email)}`} target="_blank" rel="noopener noreferrer" onClick={() => emailDialog.current?.close()}>Open Outlook</a>
         <button type="button" className="button" onClick={copyEmail}>Copy email address</button>
       </div>
       <div role="status">{copyStatus}</div>

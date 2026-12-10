@@ -10,9 +10,8 @@ export const profile = {
   cv: '',
   email: 'mohamedahsaan279@gmail.com',
   linkedIn: 'https://www.linkedin.com/in/mohamed-ahsaan',
-  github: '',
-  githubUsername: '',
-  codingProfiles: [{ name: 'HackerRank', url: 'https://www.hackerrank.com/profile/mohamedahsaan279' }],
+  github: 'https://github.com/ahsaanmohamed',
+  codingProfiles: [{ name: 'HackerRank', url: 'https://www.hackerrank.com/profile/mohamedahsaan' }],
   codingBadges: ['Problem Solving', 'C++', 'Python', 'C language'],
   stats: [] as { label: string; value: number }[],
 };
