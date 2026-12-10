@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { motion, useReducedMotion, useScroll } from 'framer-motion';
-import { Activity, ArrowUp, Braces, Check, ChevronDown, CodeXml, Download, GraduationCap, MapPin, Menu, MonitorSmartphone, Moon, Sun, Terminal, Trophy, X } from 'lucide-react';
+import { Activity, ArrowUp, Braces, Check, ChevronDown, CodeXml, Copy, Download, GraduationCap, MapPin, Menu, MonitorSmartphone, Moon, Sun, Terminal, Trophy, X } from 'lucide-react';
 import { credentials, education, learning, profile, projects, skillGroups } from './data';
 import type { Project } from './data';
 
@@ -94,6 +94,10 @@ function GmailIcon() {
   return <img src={assetUrl('/skill-icons/gmail.png')} alt="" width={20} height={20} />;
 }
 
+function OutlookIcon() {
+  return <img src={assetUrl('/skill-icons/outlook.svg')} alt="" width={20} height={20} />;
+}
+
 function GitHubIcon() {
   return <img className="github-logo" src={assetUrl('/skill-icons/github.svg')} alt="" width={26} height={26} />;
 }
@@ -104,7 +108,7 @@ function displayUrl(url: string) {
 
 function SocialLinks({ showEmail = true, showLinkedIn = true }: { showEmail?: boolean; showLinkedIn?: boolean }) {
   return <div className="social flex flex-wrap gap-3">
-    {showLinkedIn && profile.linkedIn && <a href={profile.linkedIn}><img src={assetUrl('/skill-icons/linkedin.png')} alt="" width={18} height={18} loading="lazy" /> LinkedIn</a>}
+    {showLinkedIn && profile.linkedIn && <a href={profile.linkedIn}><img className="linkedin-logo" src={assetUrl('/skill-icons/linkedin.png')} alt="" width={18} height={18} loading="lazy" /> LinkedIn</a>}
     {showEmail && profile.email && <a href="#contact"><GmailIcon /> Gmail</a>}
     {profile.github && <a href={profile.github} target="_blank" rel="noopener noreferrer"><GitHubIcon /> GitHub</a>}
     {profile.codingProfiles.map(item => <a href={item.url} key={item.name}>{item.name === 'HackerRank' && <HackerRankLogo />}{item.name}</a>)}
@@ -221,6 +225,28 @@ function DeveloperActivity() {
 function Contact() {
   const openEmailDialog = useContext(OpenEmailDialog);
   const [formError, setFormError] = useState('');
+  const [emailCopied, setEmailCopied] = useState(false);
+  const [emailCopyStatus, setEmailCopyStatus] = useState('');
+  const emailCopiedTimeout = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(emailCopiedTimeout.current), []);
+
+  async function copyContactEmail() {
+    window.clearTimeout(emailCopiedTimeout.current);
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setEmailCopied(true);
+      setEmailCopyStatus('Email address copied.');
+      emailCopiedTimeout.current = window.setTimeout(() => {
+        setEmailCopied(false);
+        setEmailCopyStatus('');
+      }, 10_000);
+    } catch {
+      setEmailCopied(false);
+      setEmailCopyStatus('Copy unavailable. Select and copy the address above.');
+    }
+  }
+
   function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -241,12 +267,14 @@ function Contact() {
   return <Section id="contact" title="Get in touch">
     <div className="panel info contact">
       <div className="contact-details"><h3>Internships and collaboration</h3><p><MapPin className="inline-icon" /> {profile.location}</p>
-        {profile.email && <button type="button" className="contact-mail" aria-haspopup="dialog" onClick={() => openEmailDialog?.()}>
+        {profile.email && <button type="button" className="contact-mail" aria-label={emailCopied ? 'Email address copied' : 'Copy email address'} onClick={copyContactEmail}>
             <GmailIcon />
             <span><strong>Gmail</strong><span>{profile.email}</span></span>
+            {emailCopied ? <Check className="contact-copy-icon copied" aria-hidden="true" /> : <Copy className="contact-copy-icon" aria-hidden="true" />}
           </button>}
+        <span className="sr-only" role="status">{emailCopyStatus}</span>
         {profile.linkedIn && <a className="contact-profile" href={profile.linkedIn} target="_blank" rel="noopener noreferrer">
-            <img src={assetUrl('/skill-icons/linkedin.png')} alt="" width={26} height={26} />
+            <img className="linkedin-logo" src={assetUrl('/skill-icons/linkedin.png')} alt="" width={26} height={26} />
             <span><strong>LinkedIn</strong><span>{displayUrl(profile.linkedIn)}</span></span>
           </a>}
         {profile.github && <a className="contact-profile" href={profile.github} target="_blank" rel="noopener noreferrer">
@@ -278,11 +306,28 @@ export function App() {
   const emailDialog = useRef<HTMLDialogElement>(null);
   const [copyStatus, setCopyStatus] = useState('');
   const [mailDraft, setMailDraft] = useState<MailDraft | null>(null);
+  const copyStatusTimeout = useRef<number | undefined>(undefined);
+  const emailDialogScrollPosition = useRef<{ x: number; y: number } | null>(null);
+
+  function restoreEmailDialogScroll() {
+    const position = emailDialogScrollPosition.current;
+    if (!position) return;
+    window.setTimeout(() => {
+      const root = document.documentElement;
+      const previousScrollBehavior = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      window.scrollTo(position.x, position.y);
+      root.style.scrollBehavior = previousScrollBehavior;
+      emailDialogScrollPosition.current = null;
+    });
+  }
 
   async function copyEmail() {
+    window.clearTimeout(copyStatusTimeout.current);
     try {
       await navigator.clipboard.writeText(profile.email);
       setCopyStatus('Email address copied.');
+      copyStatusTimeout.current = window.setTimeout(() => setCopyStatus(''), 10_000);
     } catch {
       setCopyStatus('Copy unavailable. Select and copy the address above.');
     }
@@ -295,9 +340,17 @@ export function App() {
   const outlookComposeUrl = `https://outlook.live.com/mail/0/deeplink/compose?to=${recipient}&subject=${subject}&body=${body}`;
 
   return <OpenEmailDialog.Provider value={draft => {
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    emailDialogScrollPosition.current = { x: scrollX, y: scrollY };
     setMailDraft(draft ?? null);
     setCopyStatus('');
+    const root = document.documentElement;
+    const previousScrollBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
     emailDialog.current?.showModal();
+    window.scrollTo(scrollX, scrollY);
+    root.style.scrollBehavior = previousScrollBehavior;
   }}>
     <a className="skip" href="#main">Skip to content</a>
     <motion.div className="progress" style={{ scaleX: scrollYProgress }} aria-hidden="true" />
@@ -357,17 +410,22 @@ export function App() {
       <div className="grid gap-3"><nav aria-label="Footer navigation" className="flex flex-wrap gap-3"><a href="#projects">Projects</a><a href="#education">Education</a><a href="#contact">Contact</a></nav><SocialLinks /></div>
       <a className="icon-button" href="#home" aria-label="Back to top"><ArrowUp /></a>
     </footer>
-    {profile.email && <dialog ref={emailDialog} onClose={() => { setCopyStatus(''); setMailDraft(null); }} className="email-dialog panel info" aria-labelledby="email-dialog-title" aria-describedby="email-recipient">
+    {profile.email && <dialog ref={emailDialog} onClose={() => { window.clearTimeout(copyStatusTimeout.current); setCopyStatus(''); setMailDraft(null); restoreEmailDialogScroll(); }} className="email-dialog panel info" aria-labelledby="email-dialog-title" aria-describedby="email-recipient">
+      <button type="button" className="email-dialog-close icon-button" aria-label="Close email dialog" onClick={() => emailDialog.current?.close()}><X /></button>
       <h3 id="email-dialog-title">{mailDraft ? 'Choose an email app' : 'Email address'}</h3>
-      <p id="email-recipient">To: {profile.email}</p>
+      <div className="email-recipient-row">
+        <p id="email-recipient">To: {profile.email}</p>
+        <button type="button" className={`icon-button email-copy-button${copyStatus === 'Email address copied.' ? ' copied' : ''}`}
+          aria-label={copyStatus === 'Email address copied.' ? 'Email address copied' : 'Copy email address'} onClick={copyEmail}>
+          {copyStatus === 'Email address copied.' ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+        </button>
+      </div>
       {mailDraft && <p>Your message details will be added to a draft. Review it in your email app and press Send there.</p>}
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="button" autoFocus onClick={() => emailDialog.current?.close()}>Close</button>
         {mailDraft && <>
-          <a className="button primary" href={gmailComposeUrl} target="_blank" rel="noopener noreferrer" onClick={() => emailDialog.current?.close()}><GmailIcon /> Open Gmail</a>
-          <a className="button" href={outlookComposeUrl} target="_blank" rel="noopener noreferrer" onClick={() => emailDialog.current?.close()}>Open Outlook</a>
+          <a className="button email-app-button" href={gmailComposeUrl} target="_blank" rel="noopener noreferrer" onClick={() => emailDialog.current?.close()}><GmailIcon /> Open Gmail</a>
+          <a className="button email-app-button" href={outlookComposeUrl} target="_blank" rel="noopener noreferrer" onClick={() => emailDialog.current?.close()}><OutlookIcon /> Open Outlook</a>
         </>}
-        <button type="button" className="button" onClick={copyEmail}>Copy email address</button>
       </div>
       <div role="status">{copyStatus}</div>
     </dialog>}

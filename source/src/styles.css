@@ -89,6 +89,7 @@ section[id], main[id] { scroll-margin-top: 6.5rem; }
 .hero-actions { margin-top: 1.4rem; }
 .social:not(:empty) { margin-top: 1rem; }
 .social a, .social button, .button { display: inline-flex; align-items: center; gap: .5rem; }
+.linkedin-logo { object-fit: contain; }
 .availability span { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; margin-right: .5rem; background: #2ea87b; }
 .button { justify-content: center; min-height: 46px; padding: .55rem .9rem; border-radius: .55rem; border: 1px solid var(--border); background: var(--glass); font-weight: 650; }
 .button:hover { border-color: var(--accent); }
@@ -195,6 +196,8 @@ details .tags { margin-top: .7rem; }
   box-shadow: 0 12px 24px var(--shadow);
 }
 .contact-mail img { flex: none; width: 26px; height: 26px; }
+.contact-mail > svg { flex: none; width: 20px; height: 20px; margin-left: auto; }
+.contact-mail > svg.copied { color: #16a34a; }
 .contact-mail strong, .contact-mail span { display: block; overflow-wrap: anywhere; color: var(--link); }
 .contact-mail span span { color: var(--contact-address); }
 .contact-mail strong { color: var(--link); }
@@ -301,8 +304,16 @@ details .tags { margin-top: .7rem; }
 }
 .credential-meta { overflow-wrap: anywhere; }
 
-.email-dialog { margin: auto; width: min(calc(100% - 2rem), 27rem); color: var(--text); }
+.email-dialog { position: fixed; inset: 0; margin: auto; width: min(calc(100% - 2rem), 27rem); max-height: calc(100vh - 2rem); overflow-y: auto; padding-top: 3.5rem; color: var(--text); }
 .email-dialog::backdrop { background: #080b1299; }
 .email-dialog p { overflow-wrap: anywhere; }
+.email-dialog-close { position: absolute; top: .8rem; right: .8rem; }
+.email-recipient-row { display: flex; align-items: center; gap: .75rem; }
+.email-recipient-row p { min-width: 0; margin: .65rem 0; }
+.email-copy-button { flex: none; }
+.email-copy-button.copied { color: #16a34a; }
+.email-app-button { color: var(--text); background: var(--surface); }
+.email-app-button:hover { color: var(--link); background: var(--secondary); }
+.email-app-button img, .email-app-button svg { flex: none; width: 20px; height: 20px; }
 
 .social button:hover { color: var(--link); }
