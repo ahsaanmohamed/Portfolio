@@ -81,9 +81,9 @@ section[id], main[id] { scroll-margin-top: 6.5rem; }
 .icon-button:hover { border-color: var(--accent); color: var(--link); }
 .icon-button svg, .button svg, .social svg { width: 18px; height: 18px; }
 .menu { display: none; }
-.hero { display: grid; grid-template-columns: 1.07fr 1fr; align-items: center; gap: clamp(1.7rem,5vw,4.4rem); padding-block: clamp(3.8rem,9vw,7rem); }
-.live-status { display: flex; align-items: center; gap: .45rem; margin: 0 0 .45rem; color: #2ea87b; font: 650 .75rem/1.5 ui-monospace,monospace; letter-spacing: .12em; }
-.live-status span { width: .55rem; height: .55rem; border-radius: 50%; background: #2ea87b; box-shadow: 0 0 0 3px #2ea87b24; }
+.hero { display: grid; grid-template-columns: 1.07fr 1fr; align-items: center; gap: clamp(1.7rem,5vw,4.4rem); padding: clamp(1.1rem,2.5vw,1.75rem) 0 clamp(3.8rem,9vw,7rem); }
+.live-status { display: flex; align-items: center; gap: .55rem; width: fit-content; margin: 0 0 .45rem; color: #72ffae; font: 800 .84rem/1.5 ui-monospace,monospace; letter-spacing: .09em; text-shadow: 0 0 10px #39ff1477, 0 0 18px #22d3ee55; }
+.live-status span { flex: none; width: .68rem; height: .68rem; border-radius: 50%; background: #39ff14; box-shadow: 0 0 0 4px #39ff1444, 0 0 18px 5px #39ff14bb; }
 .role { color: var(--link); font: 650 .86rem/1.5 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .07em; }
 .hero h1 { font-size: clamp(3.4rem,8vw,6.8rem); line-height: .94; margin: .8rem 0 1.2rem; }
 .hero h1 span { color: var(--link); }
@@ -268,7 +268,6 @@ details .tags { margin-top: .7rem; }
   .shell { width: calc(100% - 32px); }
   .hero, .contact:has(form) { grid-template-columns: 1fr; }
   .contact-personal { grid-template-columns: 1fr; }
-  .hero { padding-top: 3rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -290,13 +289,13 @@ details .tags { margin-top: .7rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .hero::before { animation: grid-drift 16s linear infinite; }
-  .live-status span { animation: live-blink 1.4s ease-in-out infinite; }
+  .live-status span { animation: live-blink .85s ease-in-out infinite; }
   .role { animation: role-enter .55s ease both; }
   .editor-bar svg { animation: terminal-pulse 4s ease-in-out infinite; }
   .button:active { transform: translateY(1px); }
   @keyframes grid-drift { to { background-position: 30px 30px; } }
   @keyframes role-enter { from { opacity: 0; transform: translateY(5px); } }
-  @keyframes live-blink { 50% { opacity: .25; } }
+  @keyframes live-blink { 0%,100% { opacity: 1; transform: scale(.9); } 50% { opacity: .7; transform: scale(1.3); box-shadow: 0 0 0 7px #39ff1444, 0 0 24px 8px #39ff14; } }
   @keyframes terminal-pulse { 50% { opacity: .55; } }
 }
 
