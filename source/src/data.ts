@@ -20,20 +20,29 @@ export type Project = {
   name: string; category: string; status: string; description: string;
   stack: string[]; features: string[]; preview: 'tasks' | 'ride' | 'custom';
   image?: string; logo?: string; repository?: string; demo?: string;
+  progress?: string; nextMilestone?: string;
 };
 
 export const projects: Project[] = [
   {
-    name: 'TaskFlow', category: 'Applications', status: 'In Development', preview: 'tasks',
-    description: 'A task manager that connects a C++ backend to a web interface.',
-    stack: ['C++', 'HTML', 'CSS', 'JavaScript'],
-    features: ['Create, edit and complete tasks', 'Validate unique task IDs', 'Connect the web interface to task operations'],
+    name: 'TaskFlow', category: 'Applications', status: 'C++ console prototype', preview: 'tasks',
+    description: 'A C++ task manager prototype for organizing in-memory tasks by priority and completion status.',
+    stack: ['C++'],
+    features: ['Add, list, search, update, complete and delete tasks', 'Assign sequential task IDs and validate titles and priorities', 'Demonstrate task operations through a scripted run'],
+    progress: 'Core task-management operations are implemented.',
+    nextMilestone: 'Add an interactive menu and save tasks between runs.',
   },
   {
-    name: 'Co-Ride ', logo: '/projects/co-ride-sl-logo.webp', category: 'Product design', status: 'Hackathon Project', preview: 'ride',
-    description: 'A ride-sharing concept designed around journeys and fare structures in Sri Lanka.',
-    stack: ['Product design', 'Fare modelling'],
-    features: ['Distance-based discounts', 'Ride-start OTP verification', 'Live location sharing and emergency assistance'],
+    name: 'Co-Ride SL', logo: '/projects/co-ride-sl-logo.webp', category: 'Applications', status: 'Team project · Hackathon', preview: 'ride',
+    description: 'A team-built Flutter carpooling app for Sri Lanka, with passenger and driver flows for finding and offering shared rides.',
+    stack: ['Flutter', 'Dart', 'Firebase', 'Google Maps'],
+    features: [
+      'Find and offer rides with route previews and live trip tracking',
+      'Estimate vehicle- and distance-based fares with discounts and per-seat sharing',
+      'Support trips with OTP checks, notifications, women-only rides and SOS safety tools',
+    ],
+    progress: 'Passenger and driver flows, Firebase-backed accounts and ride data, mapping, pricing, and focused app tests are implemented.',
+    nextMilestone: 'Complete end-to-end validation and persist driver-verification data beyond local memory.',
   },
 ];
 

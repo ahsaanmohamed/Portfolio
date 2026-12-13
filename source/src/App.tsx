@@ -131,9 +131,22 @@ function Hero() {
       <SocialLinks />
     </div>
     <div className="hero-media">
-      <div className="editor panel">
-        <div className="editor-bar"><Terminal /> task_manager.cpp <span>C++</span></div>
-        <pre><code><span className="syntax-muted">// TaskFlow · domain model</span>{'\n'}<span className="syntax-key">struct</span>{' Task {\n    int id;\n    std::string title;\n    bool completed = '}<span className="syntax-key">false</span>{';\n};\n\n'}<span className="syntax-muted">// Mark a task as complete</span>{'\n'}<span className="syntax-key">void</span>{' complete(Task& task) {\n    task.completed = '}<span className="syntax-key">true</span>{';\n}'}</code></pre>
+      <div className="editor panel developer-snapshot">
+        <div className="editor-bar"><CodeXml /> Developer snapshot <span>PROFILE</span></div>
+        <div className="developer-content">
+          <p className="developer-kicker">SOFTWARE ENGINEERING</p>
+          <h2>Thoughtful problem-solving.<br />Practical software.</h2>
+          <p className="developer-description">I’m building strong software engineering foundations through hands-on coding, computer science coursework, and collaboration.</p>
+          <div className="developer-section">
+            <strong>How I work</strong>
+            <ol className="developer-workflow">
+              <li><span>01</span>Understand</li>
+              <li><span>02</span>Build</li>
+              <li><span>03</span>Test</li>
+              <li><span>04</span>Improve</li>
+            </ol>
+          </div>
+        </div>
       </div>
       <div className="hero-identity panel">
         <img className="site-logo avatar" src={assetUrl(profile.photo || '/site-logo.webp')} alt={profile.photo ? profile.name : ''} width={46} height={46} />
@@ -166,6 +179,7 @@ function Skills() {
 const skillIcons: Record<string, string> = {
   C: 'c', 'C++': 'cplusplus', JavaScript: 'javascript', Python: 'python',
   HTML: 'html5', HTML5: 'html5', CSS: 'css3', CSS3: 'css3', React: 'react',
+  Flutter: 'flutter', Dart: 'dart', Firebase: 'firebase', 'Google Maps': 'googlemaps',
   'VS Code': 'vscode', Git: 'git', GitHub: 'github',
 };
 
@@ -183,7 +197,7 @@ function Tags({ items, showSkillIcons = false }: { items: string[]; showSkillIco
 function ProjectPreview({ project }: { project: Project }) {
   if (project.image) return <img className="project-image" src={assetUrl(project.image)} alt={`${project.name} interface`} loading="lazy" />;
   return <div className={`project-preview ${project.preview}`}>
-    {project.preview === 'tasks' && <div className="task-mock"><strong>TaskFlow <small>Interface concept</small></strong><span><Check /> Create a task</span><span><Check /> Validate its ID</span><span><ChevronDown /> Connect the frontend</span></div>}
+    {project.preview === 'tasks' && <div className="task-mock"><strong>TaskFlow <small>C++ console prototype</small></strong><span><Check /> Add and validate tasks</span><span><Check /> Set priority and status</span><span><Check /> Update, complete, delete</span></div>}
     {project.logo && <img className="project-logo" src={assetUrl(project.logo)} alt={`${project.name} logo`} width={112} height={112} loading="lazy" />}
     {project.preview === 'ride' && !project.logo && <div className="ride-mock"><MapPin /><span /><MapPin /><small>Rider to driver</small></div>}
     {project.preview === 'custom' && <Braces aria-hidden="true" />}
@@ -199,6 +213,11 @@ function Projects() {
         <ProjectPreview project={project} />
         <div className="info">
           <p className="muted-label">{project.status}</p><h3>{project.name}</h3><p>{project.description}</p>
+          {project.progress && <div className="project-progress">
+            <strong>Current progress</strong>
+            <p>{project.progress}</p>
+            {project.nextMilestone && <p className="project-next"><strong>Suggested next milestone</strong>{project.nextMilestone}</p>}
+          </div>}
           <Tags items={project.stack} showSkillIcons />
           <details><summary>View project details</summary>
             <ul className="list">{project.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
