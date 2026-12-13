@@ -136,7 +136,7 @@ function Hero() {
         <div className="editor-bar"><CodeXml /> Developer snapshot <span>PROFILE</span></div>
         <div className="developer-content">
           <p className="developer-kicker">SOFTWARE ENGINEERING</p>
-          <h2>Thoughtful problem-solving.<br />Practical software.</h2>
+          <h2>Problem Solving Software</h2>
           <p className="developer-description">I’m building strong software engineering foundations through hands-on coding, computer science coursework, and collaboration.</p>
           <div className="developer-section">
             <strong>How I work</strong>
