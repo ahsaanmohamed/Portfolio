@@ -119,6 +119,7 @@ function Hero() {
   return <section className="hero" id="home" aria-labelledby="intro">
     <div className="hero-copy">
       {profile.availableForInternships && <p className="availability"><span /> Open to internships</p>}
+      <p className="live-status"><span aria-hidden="true" />LIVE</p>
       <p className="role">{profile.title}</p>
       <h1 id="intro">Hi, I’m <span>{profile.name}.</span></h1>
       <p className="hero-lead"></p>
